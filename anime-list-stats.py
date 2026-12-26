@@ -4,13 +4,13 @@ from pathlib import Path
 
 
 # function that tells user smth is off and says that u can use --help parametr
-def Bad_parameters(err: str | None = None) -> None:
+def bad_parameters(err: str | None = None) -> None:
     if err:
         print(err)
     else:
         print("Something went wrong")
-    print("Use the -help parameter to see the program instructions.")
-    sys.exit()
+    print("Use the --help parameter to see the program instructions.")
+    sys.exit(1)
 
 
 # User help function that tells the user about the program for some reason, like the user downloaded it and used the script acidentally xd
@@ -34,25 +34,25 @@ def usr_help() -> None:
         ", ".join(language for language in supported_languages),
     )
 
-    selected_lang = input(" : ").strip()
+    selected_lang = input(" : ").strip().upper()
 
     for line in supported_languages.get(selected_lang, supported_languages["ENG"]):
         print(line)
-
-
-if len(sys.argv) > 1 and sys.argv[1] in ("-h", "-help", "--help"):
-    usr_help()
+    sys.exit(0)
 
 
 def open_list(path: Path) -> list:
     with open(path, mode="r", encoding="utf-8") as raw:
-        return raw.readlines()
+        return json.load(raw)
 
 
 def get_path() -> Path:
 
-    if len(sys.argv) > 1 and sys.argv[1] not in ("-h", "-help", "--help"):
-        return Path(sys.argv[1])
+    if len(sys.argv) > 1:
+        arg_path = Path(sys.argv[1])
+        if not arg_path.is_file():
+            bad_parameters(f"File not found: {arg_path}")
+        return arg_path
 
     parent_path = Path(__file__).parent
     files = list(parent_path.glob("*_animes.json"))
@@ -64,7 +64,7 @@ def get_path() -> Path:
         files = list(downloads_dir.glob("*_animes.json"))
 
         if not files:
-            Bad_parameters("File not found anywhere")
+            bad_parameters("File not found anywhere")
 
     return files[0]
 
@@ -72,27 +72,11 @@ def get_path() -> Path:
 def make_summary() -> None: ...
 
 
-def main() -> None: ...
-
-
-# open_list(get_path())
+def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "-help", "--help"):
+        usr_help()
+    print(open_list(get_path()))
 
 
 if __name__ == "__main__":
     main()
-
-
-# try:
-#     if sys.argv[1] in ("-help", "--help", "-h"):
-#         usr_help()
-#         sys.exit(0)
-#
-#     path = sys.argv[1]
-#     try:
-#         with open(path, mode="r", encoding="utf-8") as file:
-#             anime_list_raw = file
-#     except FileNotFoundError:
-#         Bad_parameters("File not found")
-#
-# except IndexError:
-#     Bad_parameters("No parameters where found")
